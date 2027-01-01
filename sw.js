@@ -1,4 +1,4 @@
-const version='echo-pocket-6k39-add4f9728f52';
+const version='echo-pocket-6k39-5f8a5cab00d4';
 const files=['./','manifest.webmanifest','icon-192.png','icon-512.png'].map(f=>new URL(f,self.registration.scope).pathname);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(version);
