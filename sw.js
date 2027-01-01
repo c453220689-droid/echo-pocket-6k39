@@ -1,8 +1,10 @@
-const version='echo-pocket-6k39-d1c0eb6e2efe';
+const version='echo-pocket-6k39-b37241f75028';
 const files=['./','manifest.webmanifest','icon-192.png','icon-512.png'].map(f=>new URL(f,self.registration.scope).pathname);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(version);
-  await cache.add(new Request(files[0],{cache:'reload'}));
+  const page=await fetch(files[0]+'?rev='+version,{cache:'no-store'});
+  if(!page.ok||!page.headers.get('content-type')?.includes('text/html'))throw Error('Update unavailable');
+  await cache.put(files[0],page);
   await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
