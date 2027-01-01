@@ -1,13 +1,15 @@
-const version='echo-pocket-6k39-c4bdb952d523';
+const version='echo-pocket-6k39-c4bdb952d523-v2';
 const files=['./','manifest.webmanifest','icon-192.png','icon-512.png'].map(f=>new URL(f,self.registration.scope).pathname);
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(version);
-  await cache.addAll(files.map(f=>new Request(f,{cache:'reload'})));
+  await cache.add(new Request(files[0],{cache:'reload'}));
   await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
   for(const name of await caches.keys())if(name.startsWith('echo-pocket-6k39-')&&name!==version)await caches.delete(name);
   await self.clients.claim();
+  const cache=await caches.open(version);
+  await Promise.allSettled(files.slice(1).map(f=>cache.add(new Request(f,{cache:'reload'}))));
 })()));
 self.addEventListener('fetch',e=>{
   const url=new URL(e.request.url);
